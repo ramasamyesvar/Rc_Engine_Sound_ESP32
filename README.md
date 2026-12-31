@@ -2,9 +2,9 @@
 
 **Real engine sound for RC crawlers, trucks and drifters with an ESP32-C3 Super Mini, a MAX98357A I2S amplifier and a small speaker. 72 engines and 43 horns in one upload. Set up from your phone, without an app.**
 
-<img src="documentation/pictures/C3settingsPage.png" width="260" align="right" alt="Settings page on the phone: vehicle class, engine, horn, voice comments, song and extra sounds">
-
 ## What is special
+
+<img src="documentation/pictures/C3settingsPage.png" width="260" align="right" alt="Settings page on the phone: vehicle class, engine, horn, voice comments, song and extra sounds">
 
 - **The truck talks:** "Yeehaw!" at full throttle, "Whoa!" when braking hard, "Uh oh!" when it is stuck, "Are we there yet?" while waiting. 31 comments for 12 situations, or add your own voice
 - **Songs from your phone:** pick a file, the truck plays it over WiFi while the engine keeps running
