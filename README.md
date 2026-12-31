@@ -1,3 +1,42 @@
+# RC engine sound for crawlers, trucks and drifters: ESP32-C3 + small speaker
+
+**72 engines and 43 horns on one tiny board. Set everything up from your phone, without an app. Even play your own songs through the truck.**
+
+<img src="documentation/pictures/C3settingsPage.png" width="300" align="right" alt="Settings page on the phone: vehicle class, engine, horn, voice comments, song and extra sounds">
+
+This fork of the great [Rc_Engine_Sound_ESP32](https://github.com/TheDIYGuy999/Rc_Engine_Sound_ESP32) by TheDIYGuy999 adds a **sound only version** for the ESP32-C3 Super Mini and a MAX98357A amplifier. It only listens to the throttle signal. Your receiver stays connected directly to the ESC, so the sound board never controls the car.
+
+**What is special here**
+
+- **No app:** join the WiFi of the truck and the settings page pops up
+- **All vehicles in one upload:** off-road, basher, drifter, truck, machines and locomotives. Switch the class on the page
+- **Songs from your phone:** pick a file, the truck plays it over WiFi while the engine keeps running
+- **The truck talks:** "Yeehaw!" at full throttle, "Whoa!" when braking hard, "Uh oh!" when it is stuck, "Are we there yet?" while waiting. 31 comments for 12 situations, or add your own voice
+- **Horn without an extra channel:** flick the throttle forward, reverse, forward, reverse. Or use any free button channel
+- **10 extra sounds for every engine:** air brake, turbo, blow-off, reverse beep, fan, tire squeal ...
+- **Better sound from small speakers:** filter and power limit for 2 W speakers
+- **Failsafe:** the engine stops, if the throttle signal is lost
+- **Test it without a receiver:** serial menu with engine demo and test tone
+
+**You need:** ESP32-C3 Super Mini, MAX98357A module, 4 Ω speaker, 3.3 V regulator, 100 µF capacitor, 1 kΩ resistor.
+
+| From | To |
+|---|---|
+| Receiver throttle signal (Y cable, 3.3 V signal) | GPIO7 via 1 kΩ |
+| GPIO4 / GPIO5 / GPIO6 | MAX98357A BCLK / LRC / DIN |
+| Regulated 3.3 V, **never the 6 V of the BEC** | ESP32-C3 3V3 and MAX98357A VIN |
+| GND | everything |
+
+**[Wiring, build and all settings](documentation/ESP32-C3_sound_only.md)**
+
+**Status:** engine sounds, horns, extra sounds and the settings page were tested on a real board. The newest functions (all vehicles in one upload, pop-up page, songs, voice comments, speaker filter) were only tested in a simulator so far. Please report how they work on your truck.
+
+The original project has much more: lights, ESC control, servos, trailer and dashboard for the bigger ESP32. Its complete README follows.
+
+<br clear="right">
+
+************************************************************************
+
 # This is an Arduino RC engine sound & light controller for ESP32
 
 [![GitHub latest release version](https://img.shields.io/github/v/release/TheDIYGuy999/Rc_Engine_Sound_ESP32.svg?style=flat)](https://github.com/TheDIYGuy999/Rc_Engine_Sound_ESP32/releases/latest)
@@ -56,6 +95,7 @@ Compact version for excavator (IBUS & sound only, supplied by 6V BEC)
 ![](documentation/pictures/compact3.JPG)
 
 ## Features:
+- Sound only version for ESP32-C3 Super Mini and MAX98357A I2S amplifier, see [documentation/ESP32-C3_sound_only.md](documentation/ESP32-C3_sound_only.md)
 - Unique vehicle mass inertia simulation (connect your crawler type ESC to pin 33). Throttle output is altered during shifting of a mechanical 3 speed transmission for smooth shifting, gear protection and realistic sound. Works just fine with TAMIYA 3 speed transmissions. Should work as well with crawler 2 speed transmissions. The ESC is controlled by a state machine with the following states: driving forward & reverse (varible acceleration, depending on throttle position), neutral, braking forward & reverse (variable deceleration with fine granularity, according to "reverse throttle" position). It also allows to control the brake lights, the brake sound, the reversing light & the reversing beep sound properly. Acceleration & deceleration (coasting & braking) are adjustable separately for each gear to ensure maximum realism.
 - Unique "virtual clutch" allows to rev the engine below an adjustable ESC output speed. Above, the clutch engages and ensures, that the engine sound is in synch with the wheel RPM. Sounds and behaves just great in combination with a shifting transmission!
 - Simulated automatic transmission with torque converter (if your vehicle does not have a real shifting transmission)

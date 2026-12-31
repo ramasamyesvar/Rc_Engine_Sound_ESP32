@@ -69,6 +69,7 @@ char codeVersion[] = "9.15.0-b8"; // Software revision.
 // Libraries (you have to install all of them in the "Arduino sketchbook"/libraries folder)
 // !! Do NOT install the libraries in the sketch folder.
 // No manual library download is required in Visual Studio Code IDE (see platformio.ini)
+#if not defined SOUND_ONLY_C3 // none of these libraries is required for the sound only ESP32-C3 version
 #include <statusLED.h>        // https://github.com/TheDIYGuy999/statusLED <<------- required for LED control
 #if not defined EMBEDDED_SBUS // SBUS library only required, if not embedded SBUS code is used -----------
 #include <SBUS.h>             // https://github.com/TheDIYGuy999/SBUS      <<------- you need to install my fork of this library!
@@ -80,18 +81,22 @@ char codeVersion[] = "9.15.0-b8"; // Software revision.
 #include <FastLED.h> // https://github.com/FastLED/FastLED        <<------- required for Neopixel support. Use V3.3.3
 #endif
 #include <ESP32AnalogRead.h> // https://github.com/madhephaestus/ESP32AnalogRead <<------- required for battery voltage measurement
+#endif // not SOUND_ONLY_C3
 // Tone32 library is not needed - we use LEDC PWM for tone generation instead (works with all platform versions)
 
 // Additional headers (included)
 #include "src/curves.h"    // Nonlinear throttle curve arrays
 #include "src/helper.h"    // Various stuff
+#if not defined SOUND_ONLY_C3
 #include "src/dashboard.h" // For LCD dashboard. See: https://github.com/Gamadril/Rc_Engine_Sound_ESP32
 #include "src/SUMD.h"      // For Graupner SUMD interface. See: https://github.com/Gamadril/Rc_Engine_Sound_ESP32
 #if defined EMBEDDED_SBUS
 #include "src/sbus.h" // For SBUS interface
 #endif
+#endif // not SOUND_ONLY_C3
 
 // No need to install these, they come with the ESP32 board definition
+#if not defined SOUND_ONLY_C3
 #include "driver/uart.h"  // for UART macro UART_PIN_NO_CHANGE
 #include "driver/rmt.h"   // for PWM signal detection
 #include "driver/gpio.h"  // for GPIO configuration
@@ -103,6 +108,7 @@ char codeVersion[] = "9.15.0-b8"; // Software revision.
 #include <esp_wifi.h>
 #include <Esp.h>    // for displaying memory information
 #include <EEPROM.h> // for non volatile variable storage
+#endif // not SOUND_ONLY_C3
 
 // Forward declare functions
 void Task1code(void *parameters);
@@ -144,6 +150,7 @@ void webInterface();
 // provides short circuit protection. Also works on the serial Rx pin "VP" (36)
 // ------------------------------------------------------------------------------------
 
+#if not defined SOUND_ONLY_C3 // pins and objects of the original ESP32 boards. ESP32-C3 pins see "0_generalSettings.h"
 // Serial DEBUG pins -----
 #ifdef WEMOS_D1_MINI_ESP32 // Wemos D1 Mini board: GPIO3 is available
 #define DEBUG_RX 3
@@ -275,6 +282,8 @@ ESP32AnalogRead battery;
 // Webserver on port 80
 WiFiServer server(80);
 
+#endif // pins and objects of the original ESP32 boards. ESP32-C3 pins see "0_generalSettings.h"
+
 // Global variables **********************************************************************
 
 // WiFi variables
@@ -292,6 +301,7 @@ String valueString = "";
 int pos1 = 0;
 int pos2 = 0;
 
+#if not defined SOUND_ONLY_C3 // PWM read variables (RMT)
 // PWM processing variables
 #define RMT_TICK_PER_US 1
 // determines how many clock cycles one "tick" is
@@ -301,6 +311,8 @@ int pos2 = 0;
 #define RMT_RX_MAX_US 12000
 volatile uint16_t pwmBuf[PWM_CHANNELS_NUM + 2] = {0};
 static RingbufHandle_t pwmRingbuf[PWM_CHANNELS_NUM] = {0};
+#endif // PWM read variables (RMT)
+
 uint32_t maxPwmRpmPercentage = 390; // Limit required to prevent controller from crashing @ high engine RPM
 
 // PPM signal processing variables
@@ -315,6 +327,7 @@ volatile unsigned long timelast;
 unsigned long timelastloop;
 uint32_t maxPpmRpmPercentage = 390; // Limit required to prevent controller from crashing @ high engine RPM
 
+#if not defined SOUND_ONLY_C3 // serial receiver protocols
 // SBUS signal processing variables
 #if not defined EMBEDDED_SBUS // ------------------------
 SBUS sBus(Serial2);           // SBUS object on Serial 2 port
@@ -343,6 +356,8 @@ uint32_t maxSumdRpmPercentage = 300; // Limit required to prevent controller fro
 IBusBM iBus; // IBUS object
 bool ibusInit;
 uint32_t maxIbusRpmPercentage = 270; // Limit required to prevent controller from crashing @ high engine RPM (was 320, but sometimes crashing)
+
+#endif // serial receiver protocols
 
 // Interrupt latches
 volatile boolean couplerSwitchInteruptLatch; // this is enabled, if the coupler switch pin change interrupt is detected
@@ -656,21 +671,35 @@ volatile uint32_t fixedTimerTicks = maxSampleInterval;
 
 static inline void setVariableTimerPeriod(uint32_t ticks)
 {
+#if not defined SOUND_ONLY_C3
   if (variableTimer && ticks != variableTimerTicks)
   {
     variableTimerTicks = ticks;
     timerAlarmWrite(variableTimer, variableTimerTicks, true);
   }
+#else // no hardware timer, the I2S task (see "src/soundOnlyC3.h") is using this value directly
+  variableTimerTicks = ticks;
+#endif
 }
 
 static inline void setFixedTimerPeriod(uint32_t ticks)
 {
+#if not defined SOUND_ONLY_C3
   if (fixedTimer && ticks != fixedTimerTicks)
   {
     fixedTimerTicks = ticks;
     timerAlarmWrite(fixedTimer, fixedTimerTicks, true);
   }
+#else // no hardware timer, the I2S task (see "src/soundOnlyC3.h") is using this value directly
+  fixedTimerTicks = ticks;
+#endif
 }
+
+#if defined SOUND_ONLY_C3
+// Current output of both playback functions (-128 to 127), mixed together in the I2S task
+volatile int16_t variableOutput = 0;
+volatile int16_t fixedOutput = 0;
+#endif
 
 // Declare a mutex Semaphore Handles.
 // It will be used to ensure only only one Task is accessing this resource at any time.
@@ -686,6 +715,7 @@ float us2degree(uint16_t value)
   return (value - 500) / 11.111 - 90.0;
 }
 
+#if not defined SOUND_ONLY_C3 // playback (ESP32-C3 see "src/enginePlaybackC3.h"), RMT, PPM, trailer, servo, ESC, battery, EEPROM and neopixel setup
 //
 // =======================================================================================================
 // INTERRUPT FOR VARIABLE SPEED PLAYBACK (Engine sound, turbo sound)
@@ -1928,6 +1958,18 @@ void setupNeopixel()
 #endif
 }
 
+#endif // RMT, PPM, trailer, servo, ESC, battery, EEPROM and neopixel setup
+
+//
+// =======================================================================================================
+// SOUND ONLY VERSION FOR ESP32-C3: I2S AUDIO OUTPUT & THROTTLE PWM INPUT
+// =======================================================================================================
+//
+
+#if defined SOUND_ONLY_C3
+#include "src/soundOnlyC3.h"
+#endif
+
 //
 // =======================================================================================================
 // MAIN ARDUINO SETUP (1x during startup)
@@ -1936,6 +1978,7 @@ void setupNeopixel()
 
 void setup()
 {
+#if not defined SOUND_ONLY_C3
   // Watchdog timers need to be disabled, if task 1 is running without delay(1)
   disableCore0WDT();
   // disableCore1WDT(); // Core 1 WDT can stay enabled TODO
@@ -1954,6 +1997,12 @@ void setup()
 
   // ADC setup
   battery.attach(BATTERY_DETECT_PIN);
+#else
+  Serial.begin(115200); // USB serial
+#if ARDUINO_USB_CDC_ON_BOOT
+  Serial.setTxTimeoutMs(1); // never block the engine simulation, if USB is connected, but no serial monitor is open
+#endif
+#endif
 
   // Print some system and software info to serial monitor
   delay(1000); // Give serial port/connection some time to get ready
@@ -1963,6 +2012,7 @@ void setup()
   Serial.printf("Please read carefully: https://github.com/TheDIYGuy999/Rc_Engine_Sound_ESP32/blob/master/README.md\n");
   Serial.printf("XTAL Frequency: %i MHz, CPU Clock: %i MHz, APB Bus Clock: %i Hz\n", getXtalFrequencyMhz(), getCpuFrequencyMhz(), getApbFrequency());
   Serial.printf("Internal RAM size: %i Byte, Free: %i Byte\n", ESP.getHeapSize(), ESP.getFreeHeap());
+#if not defined SOUND_ONLY_C3
   Serial.printf("WiFi MAC address: %s\n", WiFi.macAddress().c_str());
   for (uint8_t coreNum = 0; coreNum < 2; coreNum++)
   {
@@ -1990,6 +2040,7 @@ void setup()
   Serial.printf("ESC reverse plus: %i (Usually 0. Enlarge it up to about 220, if your reverse speed is too slow.)\n", escReversePlus);
   Serial.printf("ESC ramp time for crawler mode: %i (about 10 - 15), less = more direct control = less virtual inertia)\n", crawlerEscRampTime);
   Serial.printf("**************************************************************************************************\n\n");
+#endif // not SOUND_ONLY_C3
   Serial.printf("Selected vehicle: %s\n\n", VEHICLE_NAME);
 
   // Semaphores are useful to stop a Task proceeding, where it should be paused to wait,
@@ -2009,6 +2060,7 @@ void setup()
       xSemaphoreGive((xRpmSemaphore)); // Make the RPM variable available for use, by "Giving" the Semaphore.
   }
 
+#if not defined SOUND_ONLY_C3 // no lights, shaker, trailer, battery protection, dashboard and neopixels
   // Set pin modes
   pinMode(COMMAND_RX, INPUT_PULLDOWN);
 
@@ -2060,6 +2112,7 @@ void setup()
   // Communication setup --------------------------------------------
   indicatorL.on();
   indicatorR.on();
+#endif // not SOUND_ONLY_C3
 
 #if defined SBUS_COMMUNICATION // SBUS ----
   if (MAX_RPM_PERCENTAGE > maxSbusRpmPercentage)
@@ -2093,6 +2146,7 @@ void setup()
 #undef NEOPIXEL_ON_CH4  // not usable, pin is required as an input
   if (MAX_RPM_PERCENTAGE > maxPwmRpmPercentage)
     MAX_RPM_PERCENTAGE = maxPwmRpmPercentage; // Limit RPM range
+#if not defined SOUND_ONLY_C3
   for (uint8_t i = 0; i < PWM_CHANNELS_NUM; i++)
   {
     pinMode(PWM_PINS[i], INPUT_PULLDOWN);
@@ -2141,6 +2195,9 @@ void setup()
   }
 
   // No custom RMT ISR is required when using the RMT driver and ring buffers.
+#else
+  setupPwmInputs(); // Throttle and horn PWM input only
+#endif
 
 #endif // -----------------------------------------------------------
 
@@ -2160,10 +2217,15 @@ void setup()
       "Task1",   // name of task
       8192,      // Stack size of task (8192)
       NULL,      // parameter of the task
+#if not defined SOUND_ONLY_C3
       1,         // priority of the task (1 = low, 3 = medium, 5 = highest)
+#else
+      2, // only one core: needs to interrupt loop() every ms in order to keep the timing of the engine simulation
+#endif
       &Task1,    // Task handle to keep track of created task
       0);        // pin task to core 0
 
+#if not defined SOUND_ONLY_C3
   // once write with the "normal" way, the write registers directly according to: https://forum.arduino.cc/t/esp32-dacwrite-ersetzen/653954/5
   // all further writes are done directly in the register since
   // it's much faster
@@ -2181,6 +2243,13 @@ void setup()
   timerAttachInterrupt(fixedTimer, &fixedPlaybackTimer, true); // edge (not level) triggered
   timerAlarmWrite(fixedTimer, fixedTimerTicks, true);          // autoreload true
   timerAlarmEnable(fixedTimer);                                // enable
+#else
+  loadSettings();  // Saved engine, horn and volume
+  setupI2sAudio(); // Replaces both DAC and both playback timers
+#if defined WIFI_CONFIG
+  startWifiConfig(); // Switched off automatically, if not in use
+#endif
+#endif
 
   // wait for RC receiver to initialize
   while (millis() <= 1000)
@@ -2256,7 +2325,15 @@ void setup()
   }
 
   // ESC setup
+#if not defined SOUND_ONLY_C3
   setupMcpwmESC(); // ESC now using mpcpwm
+#else
+  brakeMargin = 0;   // No ESC output! The ESC simulation is still required to calculate the engine RPM
+#if defined DIRECT_ESC_RESPONSE
+  directionChangeLimit = 500; // direction change allowed at any throttle position, there is no drive train to protect
+#endif
+  enableLoopWDT();   // Replaces the RTC watchdog: reset, if loop() is hanging
+#endif
 
 // Lights setup
 #ifdef WEMOS_D1_MINI_ESP32 // disable cablights depending on the board variant
@@ -2264,6 +2341,7 @@ void setup()
 #endif
 }
 
+#if not defined SOUND_ONLY_C3 // DAC offset fader, not required for I2S
 //
 // =======================================================================================================
 // DAC OFFSET FADER
@@ -2287,6 +2365,8 @@ void dacOffsetFade()
   }
 }
 
+#endif // DAC offset fader, not required for I2S
+
 //
 // =======================================================================================================
 // READ PWM RC SIGNALS (plug in your channels according to order in "channelSetup.h")
@@ -2305,6 +2385,7 @@ void readPwmSignals()
     // NOTE: There is no channel mapping in this mode! Just plug in the wires in the order as defined in "2_adjustmentsRemote.h"
     // for example: sound controller channel 2 (GEARBOX) connects to receiver channel 6
 
+#if not defined SOUND_ONLY_C3
     for (uint8_t i = 0; i < PWM_CHANNELS_NUM; i++)
     {
       if (pwmRingbuf[i] != NULL)
@@ -2342,18 +2423,34 @@ void readPwmSignals()
         pulseWidthRaw[i + 1] = pwmBuf[i + 1]; // Only take valid signals!
       }
     }
+#else
+    bool throttleSignalOk = readThrottlePwm(pulseWidthRaw[3]);
+#endif
 
     // Normalize, auto zero and reverse channels
     processRawChannels();
 
     // Failsafe for RC signals
+#if not defined SOUND_ONLY_C3
     failSafe = (pulseWidthRaw[3] < 500 || pulseWidthRaw[3] > 2500);
+#else
+    failSafe = !throttleSignalOk; // also triggered, if the signal is lost while driving
+    for (uint8_t i = 1; i < PULSE_ARRAY_SIZE; i++)
+    {
+      if (i != 3)
+        pulseWidth[i] = pulseZero[i]; // only the throttle is connected, all other channels are always in neutral
+    }
+#endif
     failsafeRcSignals();
+#if defined SOUND_ONLY_C3
+    hornSequence(throttleSignalOk && autoZeroDone);
+#endif
 
     lastFrameTime = millis();
   }
 }
 
+#if not defined SOUND_ONLY_C3 // PPM, SBUS, IBUS and SUMD receivers
 //
 // =======================================================================================================
 // READ PPM MULTI CHANNEL COMMMANDS (change the channel order in "2_adjustmentsRemote.h", if needed)
@@ -2565,6 +2662,8 @@ void readSumdCommands()
 #endif
 }
 
+#endif // PPM, SBUS, IBUS and SUMD receivers
+
 //
 // =======================================================================================================
 // PROCESS CHANNELS (Normalize, auto zero and reverse)
@@ -2597,7 +2696,11 @@ void processRawChannels()
       if (channelAutoZero[i] && !autoZeroDone && (pulseWidthRaw[i] > 1650 || pulseWidthRaw[i] < 1350))
       {
         channel = i;
+#if not defined SOUND_ONLY_C3
         Serial.printf(" CH%i: signal out of auto calibration range, check transmitter & receiver!\n", channel);
+#else
+        printThrottleOutOfRange();
+#endif
         channelZero();
         lastOutOfRangeMillis = millis();
         i--;
@@ -2666,7 +2769,11 @@ void processRawChannels()
       pulseWidthRaw3[i] += pulseOffset[i];
       if (!autoZeroDone)
       { // Print offsets, if switching on the controller
+#if not defined SOUND_ONLY_C3
         if (i == 1)
+#else
+        if (i == 3) // printed after the throttle signal was checked
+#endif
           Serial.printf("\nTransmitter channel offsets (calculated, if channelAutoZero[] = true):\n");
         if (channelAutoZero[i])
           Serial.printf(" CH%i: %i µs\n", i, pulseOffset[i]);
@@ -2678,11 +2785,13 @@ void processRawChannels()
     }
   }
 
+#if not defined SOUND_ONLY_C3
   if (!autoZeroDone)
   {                                           // Indicators are showing the number of channels, which are out of auto calibration range
     indicatorL.flash(140, 150, 500, channel); // ON, OFF, PAUSE, PULSES, (OPTIONAL DELAY FOR FIRST PASS)
     indicatorR.flash(140, 150, 500, channel);
   }
+#endif
 
 #if defined CHANNEL_AVERAGING // --------------------------------------------------------------------------------
   uint16_t n = 4;             // 2 - 4 !
@@ -2791,6 +2900,7 @@ void failsafeRcSignals()
   }
 }
 
+#if not defined SOUND_ONLY_C3 // servo outputs, EEPROM, web and serial interface
 //
 // =======================================================================================================
 // ROTATING BEACON CONTROL (BUS communication mode only)
@@ -3557,6 +3667,8 @@ void eepromDebugRead()
 
 #include "src/serialInterface.h" // Serial command interface for configuration
 
+#endif // servo outputs, EEPROM, web and serial interface
+
 //
 // =======================================================================================================
 // MAP PULSEWIDTH TO THROTTLE CH3
@@ -4025,11 +4137,19 @@ void engineOnOff()
   static unsigned long idleDelayMillis;
 
   // Engine automatically switched on or off depending on throttle position and 15s delay timne
+#if not defined SOUND_ONLY_C3
   if (currentThrottle > 80 || driveState != 0)
+#else
+  if (currentThrottle > engineStartThrottle || driveState != 0 || enginePreviewRequest)
+#endif
     idleDelayMillis = millis(); // reset delay timer, if throttle not in neutral
 
 #ifdef AUTO_ENGINE_ON_OFF
+#if not defined SOUND_ONLY_C3
   if (millis() - idleDelayMillis > 15000)
+#else
+  if (millis() - idleDelayMillis > engineOffDelay)
+#endif
   {
     engineOn = false; // after delay, switch engine off
   }
@@ -4043,7 +4163,11 @@ void engineOnOff()
 #endif
 
   // Engine start detection
+#if not defined SOUND_ONLY_C3
   if (currentThrottle > 100 && !airBrakeTrigger)
+#else
+  if ((currentThrottle > engineStartThrottle && !airBrakeTrigger) || enginePreviewRequest)
+#endif
   {
     engineOn = true;
 
@@ -4051,8 +4175,12 @@ void engineOnOff()
     lightsOn = true;
 #endif
   }
+#if defined SOUND_ONLY_C3
+  enginePreviewRequest = false;
+#endif
 }
 
+#if not defined SOUND_ONLY_C3 // lights and shaker
 //
 // =======================================================================================================
 // LED
@@ -4519,6 +4647,8 @@ void shaker()
     shakerMotor.off();
 }
 
+#endif // lights and shaker
+
 //
 // =======================================================================================================
 // MANUAL GEARBOX DETECTION (Real 3 speed, virtual 3 speed, virtual 16 speed, semi automatic)
@@ -4874,7 +5004,11 @@ void esc()
 
   // Drive mode -------------------------------------------
   // Crawler mode for direct control -----
+#if not defined DIRECT_ESC_RESPONSE
   crawlerMode = (masterVolume <= masterVolumeCrawlerThreshold); // Direct control, depending on master volume
+#else
+  crawlerMode = true; // ESC is connected directly to the receiver
+#endif
 
   if (crawlerMode)
   { // almost no virtual inertia (just for drive train protection), for crawling competitions
@@ -5121,7 +5255,7 @@ void esc()
     escSignal = map(escPulseWidthOut, escPulseMax, escPulseMin, 1000, 2000); // direction inversed
 #endif // --------------------------------------------
 
-#if not defined SERVOS_HYDRAULIC_EXCAVATOR && not defined SERVOS_KABOLITE_K336_EXCAVATOR // No ESC control in excavator mode, because the excavator is controlled by servos
+#if not defined SOUND_ONLY_C3 && not defined SERVOS_HYDRAULIC_EXCAVATOR && not defined SERVOS_KABOLITE_K336_EXCAVATOR // No ESC control in sound only and in excavator mode, because the excavator is controlled by servos
 #if not defined RZ7886_DRIVER_MODE                                             // Classic crawler style RC ESC mode ----
     mcpwm_set_duty_in_us(MCPWM_UNIT_1, MCPWM_TIMER_0, MCPWM_OPR_A, escSignal); // ESC now using MCPWM
 
@@ -5172,6 +5306,7 @@ void esc()
 #endif
 }
 
+#if not defined SOUND_ONLY_C3 // battery beeps and measurement
 //
 // =======================================================================================================
 // TONE GENERATION FOR BATTERY CELL DETECTION BEEPS (using LEDC, compatible with all platform versions)
@@ -5233,6 +5368,8 @@ float batteryVolts()
   return voltage;
 }
 
+#endif // battery beeps and measurement
+
 //
 // =======================================================================================================
 // LOOP TIME MEASUREMENT
@@ -5249,6 +5386,7 @@ unsigned long loopDuration()
   return loopTime;
 }
 
+#if not defined SOUND_ONLY_C3 // horn, indicators, function switches, trailer switch, dashboard, neopixels
 //
 // =======================================================================================================
 // HORN, BLUELIGHT & SIREN TRIGGERING BY CH4 (POT), WINCH CONTROL
@@ -6148,6 +6286,8 @@ void updateRGBLEDs()
 #endif
 }
 
+#endif // horn, indicators, function switches, trailer switch, dashboard, neopixels
+
 //
 // =======================================================================================================
 // EXCAVATOR CONTROL
@@ -6666,19 +6806,23 @@ void loop()
   readPwmSignals();
 #endif
 
+#if not defined SOUND_ONLY_C3
   // Horn triggering
   triggerHorn();
 
   // Indicator (turn signal) triggering
   triggerIndicators();
+#endif
 
   if (xSemaphoreTake(xRpmSemaphore, portMAX_DELAY))
   {
     // Map pulsewidth to throttle
     mapThrottle();
 
+#if not defined SOUND_ONLY_C3
     // rcTrigger
     rcTriggerRead();
+#endif
 
     // Excavator specific controls
 #if defined EXCAVATOR_MODE
@@ -6717,6 +6861,7 @@ void loop()
     xSemaphoreGive(xRpmSemaphore); // Now free or "Give" the semaphore for others.
   }
 
+#if not defined SOUND_ONLY_C3
   // Read trailer switch state
 #if not defined THIRD_BRAKELIGHT and not defined RZ7886_DRIVER_MODE and not defined SERVOS_HYDRAULIC_EXCAVATOR and not defined SERVOS_KABOLITE_K336_EXCAVATOR
   trailerPresenceSwitchRead();
@@ -6735,6 +6880,16 @@ void loop()
 
   // Serial configuration comamnds
   serialInterface();
+#else
+  // Horn, triggered by the horn pin
+  hornButton();
+
+  // Jake brake, gear shifting, tires, tracks and hydraulics
+  vehicleSounds();
+
+  // Throttle simulation via serial monitor
+  serialTestMenu();
+#endif // not SOUND_ONLY_C3
 
   // Core ID debug
 #if defined CORE_DEBUG
@@ -6742,8 +6897,10 @@ void loop()
   Serial.println(coreId);
 #endif
 
+#if not defined SOUND_ONLY_C3 // (loop watchdog is fed automatically)
   // Feeding the RTC watchtog timer is essential!
   rtc_wdt_feed();
+#endif
 }
 
 //
@@ -6759,8 +6916,10 @@ void Task1code(void *pvParameters)
 
     // coreId = xPortGetCoreID(); // Running on core 0
 
+#if not defined SOUND_ONLY_C3
     // DAC offset fader
     dacOffsetFade();
+#endif
 
     if (xSemaphoreTake(xRpmSemaphore, portMAX_DELAY))
     {
@@ -6776,6 +6935,7 @@ void Task1code(void *pvParameters)
     // Switch engine on or off
     engineOnOff();
 
+#if not defined SOUND_ONLY_C3
     // LED control
     if (autoZeroDone)
       led();
@@ -6784,6 +6944,7 @@ void Task1code(void *pvParameters)
     // Shaker control
     shaker();
 #endif
+#endif // not SOUND_ONLY_C3
 
     // Gearbox detection
     gearboxDetection();
@@ -6794,7 +6955,11 @@ void Task1code(void *pvParameters)
     // measure loop time
     loopTime = loopDuration(); // for debug only
 
+#if not defined SOUND_ONLY_C3
     // Feeding the RTC watchtog timer is essential!
     rtc_wdt_feed(); // TODO, test only
+#else
+    vTaskDelay(1); // only one core: 1ms for loop()
+#endif
   }
 }

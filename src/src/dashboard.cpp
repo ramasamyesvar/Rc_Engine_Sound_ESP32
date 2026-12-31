@@ -1,3 +1,5 @@
+#include <Arduino.h>
+#if not defined CONFIG_IDF_TARGET_ESP32C3 // no dashboard in the sound only ESP32-C3 version
 #include "dashboard.h"
 
 #ifndef FREVIC_DASHBOARD // Standard dashboard *********************************************************************************************************************
@@ -1107,3 +1109,5 @@ void Dashboard::drawLogo(int16_t x, int16_t y, const uint16_t *bitmap, int16_t w
 }
 
 #endif // End of Vrevic dashboard *********************************************************************************************************************
+
+#endif // not CONFIG_IDF_TARGET_ESP32C3

@@ -54,7 +54,7 @@
 // #include "vehicles/FergusonTEA20.h" // 1940ies Ferguson TEA20 petrol engine tractor
 
 // Excavators -------
-// #include "vehicles/Volvo EC550ElExcavator.h" // Volvo EC550EL 55 ton ecxavator (use 'FLYSKY_FS_I6S_EXCAVATOR' remote profile and 'SERVOS_EXCAVATOR' servo profile)
+// #include "vehicles/Volvo_EC550ElExcavator.h" // Volvo EC550EL 55 ton ecxavator (use 'FLYSKY_FS_I6S_EXCAVATOR' remote profile and 'SERVOS_EXCAVATOR' servo profile)
 // #include "vehicles/Caterpillar323Excavator.h" // Caterpillar 323 excavator (use 'FLYSKY_FS_I6S_EXCAVATOR' remote profile)
 // #include "vehicles/Caterpillar323ExcavatorNew.h" // Caterpillar 323 excavator (use 'FLYSKY_FS_I6S_EXCAVATOR' remote profile, WB excavator)
 // #include "vehicles/Pingon14CExcavator.h" // Pingon 14C excavator (use 'FLYSKY_FS_I6S_EXCAVATOR' remote profile)
@@ -71,7 +71,7 @@
 // Wheel Loaders -------
 // #include "vehicles/VolvoL120H.h" // Volvo L120H wheel loader
 // #include "vehicles/HitachiZW370.h" // Hitachi ZW 370-6 heavy wheel loader (for Lukas Cajkar Harmony 370 3D printed loader)
- #include "vehicles/CAT980.h" //CAT 980 Heavy Wheel Loader (for Burnie222 3D printed Kitten 980 loader)
+// #include "vehicles/CAT980.h" //CAT 980 Heavy Wheel Loader (for Burnie222 3D printed Kitten 980 loader)
 
 // Articulated Dump Trucks -------
 // #include "vehicles/CAT730.h" // Caterpillar 730 heavy dump truck
@@ -110,7 +110,7 @@
 // #include "vehicles/DefenderV8Automatic.h" // Land Rover Defender 90 V8 automatic (very nice V8 with lots of bass)
 // #include "vehicles/DefenderV8OpenPipeAutomatic.h" // Land Rover Defender 90 V8 automatic, open pipes (optimised for smaller speakers)
 // #include "vehicles/DefenderV8OpenPipe.h" // Land Rover Defender 90 V8 manual, open pipes (optimised for smaller speakers)
-// #include "vehicles/DefenderV8CrawlerAutomatic.h" // Land Rover Defender 90 V8 automatic crawler
+ #include "vehicles/DefenderV8CrawlerAutomatic.h" // Land Rover Defender 90 V8 automatic crawler
 // #include "vehicles/DefenderTd5.h" // Land Rover Defender 90 Td5 R5 Diesel
 // #include "vehicles/Defender62LS3.h" // Land Rover Defender 'Spectre' with Chevy LS3 V8
 

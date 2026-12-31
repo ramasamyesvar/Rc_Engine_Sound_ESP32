@@ -1,5 +1,6 @@
 #include <Arduino.h>
 
+#if not defined SOUND_ONLY_C3 // ESP32-C3: these selections are ignored, see profile "THROTTLE_PWM_ONLY" below
 // Select (remove //) the remote configuration profile you have:
 // #define FLYSKY_FS_I6X            // <------- Flysky FS-i6x
 // #define FLYSKY_FS_I6S            // <------- Flysky FS-i6s
@@ -51,6 +52,11 @@ uint16_t sbusFailsafeTimeout = 102; // Failsafe is triggered after this timeout 
  #define EXPONENTIAL_THROTTLE // Exponential throttle curve. Ideal for enhanced slow speed control in crawlers
  #define EXPONENTIAL_STEERING // Exponential steering curve. More steering accuracy around center position
 
+#else
+#define THROTTLE_PWM_ONLY // <------- Sound only ESP32-C3 version, only the throttle channel is connected
+#define EMBEDDED_SBUS
+#endif // not SOUND_ONLY_C3
+
 // CHANNEL AVERAGING (EXPERIMENTAL!) **********************************************************************************************************
 // #define CHANNEL_AVERAGING // This is recommended, if you have issues with unstable channels
 
@@ -90,6 +96,34 @@ uint16_t sbusFailsafeTimeout = 102; // Failsafe is triggered after this timeout 
 //
 // (3) Now switch to "Sport" and set the "Rate" of "Ch2" from 100 to 75.
 // Do the exact same thing for "Ch4", but don't change "Ch1" (this one should still be 100 in both modes)!
+
+// Throttle PWM only profile (sound only ESP32-C3 version, connect the throttle signal to THROTTLE_PWM_PIN) --------------------------------------
+#ifdef THROTTLE_PWM_ONLY
+
+// Channels reversed or not (only CH3 is used)
+boolean channelReversed[17] = {
+    false, // CH0 (unused)
+    false, // CH1
+    false, // CH2
+    false, // CH3 throttle & brake. Change it, if the engine sound is reacting in the wrong direction
+};
+
+// Channels auto zero adjustment or not (throttle needs to be in neutral position while switching on!)
+boolean channelAutoZero[17] = {
+    false, // CH0 (unused)
+    false, // CH1
+    false, // CH2
+    true,  // CH3
+};
+
+// Channels signal range calibration -----
+const uint16_t pulseNeutral = 30;
+const uint16_t pulseSpan = 480;
+
+// Automatic or manual modes -----
+#define AUTO_ENGINE_ON_OFF // required, because there is no channel for engine on / off
+
+#endif
 
 // Flysky FS-i6X remote configuration profile ---------------------------------------------------------------------------------------------------
 #ifdef FLYSKY_FS_I6X

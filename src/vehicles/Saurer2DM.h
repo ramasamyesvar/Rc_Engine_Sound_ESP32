@@ -102,16 +102,16 @@ volatile int sirenVolumePercentage = 100; // Adjust the siren volume (usually = 
 // #include "sounds/IrishFireEngineHorn.h" // Irish fire truck horn
 // #include "sounds/siren01norskere22.h" // Norwegian siren
 // #include "sounds/PostAutoHorn.h" // The typical Swiss post bus horn
-// #include "sounds/brasil(1).h" // sound from nenno @ rc-modellbau-portal.de
-// #include "sounds/in_the_summertime(1).h" // sound from nenno @ rc-modellbau-portal.de
-// #include "sounds/JEEP+HORN+2(1).h" // sound from nenno @ rc-modellbau-portal.de
-// #include "sounds/la_carica(1).h" // sound from nenno @ rc-modellbau-portal.de
-// #include "sounds/la_cucaracha(1).h" // sound from nenno @ rc-modellbau-portal.de
-// #include "sounds/marseillaise(1).h" // sound from nenno @ rc-modellbau-portal.de
-// #include "sounds/river_kwai(1).h" // sound from nenno @ rc-modellbau-portal.de
-// #include "sounds/startrek(1).h" // sound from nenno @ rc-modellbau-portal.de
-// #include "sounds/susannah(1).h" // sound from nenno @ rc-modellbau-portal.de
-#include "sounds/Tequila(1).h" // sound from nenno @ rc-modellbau-portal.de
+// #include "sounds/brasil_1.h" // sound from nenno @ rc-modellbau-portal.de
+// #include "sounds/in_the_summertime_1.h" // sound from nenno @ rc-modellbau-portal.de
+// #include "sounds/JEEP_HORN_2_1.h" // sound from nenno @ rc-modellbau-portal.de
+// #include "sounds/la_carica_1.h" // sound from nenno @ rc-modellbau-portal.de
+// #include "sounds/la_cucaracha_1.h" // sound from nenno @ rc-modellbau-portal.de
+// #include "sounds/marseillaise_1.h" // sound from nenno @ rc-modellbau-portal.de
+// #include "sounds/river_kwai_1.h" // sound from nenno @ rc-modellbau-portal.de
+// #include "sounds/startrek_1.h" // sound from nenno @ rc-modellbau-portal.de
+// #include "sounds/susannah_1.h" // sound from nenno @ rc-modellbau-portal.de
+#include "sounds/Tequila_1.h" // sound from nenno @ rc-modellbau-portal.de
 // #include "sounds/DixieSiren.h" // Dixie siren
 // #include "sounds/SwissPsalm.h" // Swiss national anthem
 // #include "sounds/Alphorn.h" // Alphorn
