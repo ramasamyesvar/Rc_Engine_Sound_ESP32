@@ -4,6 +4,8 @@ This version reads the throttle PWM signal of the receiver and plays the engine 
 
 ## Wiring
 
+![Wiring diagram](pictures/C3wiring.svg)
+
 | From | To | Note |
 |---|---|---|
 | Receiver throttle signal | GPIO7 | via 1 kΩ in series, 3.3 V signal only |
@@ -11,9 +13,10 @@ This version reads the throttle PWM signal of the receiver and plays the engine 
 | GPIO4 | MAX98357A BCLK | |
 | GPIO5 | MAX98357A LRC (WS) | |
 | GPIO6 | MAX98357A DIN | |
-| Regulated 3.3 V | ESP32-C3 3V3 and MAX98357A VIN | 100 µF / 25 V across amplifier VIN and GND, observe the polarity |
+| Regulated 3.3 V | ESP32-C3 3V3 and MAX98357A VIN | 100 µF / 25 V capacitor across amplifier VIN (+) and GND (−, striped side), close to the amplifier |
 | GND | receiver, ESP32-C3, amplifier and 3.3 V regulator | common ground |
 
+- Set the 3.3 V converter to 3.3 V and measure it, **before** you connect the boards.
 - The receiver stays connected directly to the ESC and to everything else. The ESP32-C3 is only listening.
 - **Never** connect the receiver / BEC voltage (5 - 6 V) to 3V3 or VIN, and check that the throttle signal is not higher than 3.3 V. The ESP32-C3 inputs are not 5 V tolerant and the 1 kΩ resistor alone is not a level shifter.
 - GPIO8 is a boot configuration (strapping) pin and the blue LED of the board is connected to it, so the LED may glow or flicker. GPIO8 has to be high in upload mode: **if an upload fails, unplug the horn wire first**. If the horn signal is not detected (type `i` in the test menu), use GPIO3 instead and change `HORN_PWM_PIN` in `src/0_generalSettings.h`.

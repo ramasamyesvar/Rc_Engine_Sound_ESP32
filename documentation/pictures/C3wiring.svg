@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1100" font-family="Helvetica, Arial, sans-serif" fill="#111">
+<title>Wiring: ESP32-C3 Super Mini and MAX98357A engine sound</title>
+<rect width="1536" height="1100" fill="#fff"/>
+<text x="768" y="52" font-size="42" font-weight="bold" text-anchor="middle">ESP32-C3 + MAX98357A engine sound</text>
+<text x="768" y="86" font-size="23" text-anchor="middle" fill="#444">Example: MJX H12P with stock E45M ESC</text>
+
+<!-- boxes -->
+<g stroke-width="2.5">
+<rect x="25" y="130" width="205" height="170" fill="#e9e9e9" stroke="#111"/>
+<rect x="650" y="120" width="330" height="180" fill="#e9e9e9" stroke="#111"/>
+<rect x="25" y="520" width="360" height="300" fill="#f9d0cb" stroke="#5a1a14"/>
+<rect x="610" y="500" width="265" height="320" fill="#cfe2fd" stroke="#12356b"/>
+<rect x="1030" y="500" width="250" height="320" fill="#d8f0d8" stroke="#125a1c"/>
+</g>
+
+<!-- receiver to ESC -->
+<g fill="none" stroke-width="4.5" stroke-linejoin="round">
+<path d="M230 175H650" stroke="#f58a07"/>
+<path d="M230 217H529a11 11 0 0 1 22 0H650" stroke="#e00000"/>
+<path d="M230 259H289a11 11 0 0 1 22 0H529a11 11 0 0 1 22 0H650" stroke="#111"/>
+<!-- 6 V and GND to converter -->
+<path d="M300 217V580" stroke="#e00000"/>
+<path d="M350 259V580" stroke="#111"/>
+<!-- throttle -->
+<path d="M540 175V350M540 420V625H610" stroke="#f58a07"/>
+<!-- horn, optional -->
+<path d="M810 300V350M810 420V500" stroke="#f58a07" stroke-dasharray="11 7"/>
+<!-- 3.3 V -->
+<path d="M385 695H610" stroke="#0a930a"/>
+<path d="M480 695V890H669a11 11 0 0 1 22 0H1150" stroke="#0a930a"/>
+<path d="M1090 820V890" stroke="#0a930a"/>
+<!-- GND -->
+<path d="M385 765H430V980H1220V820" stroke="#111"/>
+<path d="M680 820V980" stroke="#111"/>
+<!-- I2S -->
+<path d="M875 625H1030M875 665H1030M875 705H1030" stroke="#0a5cff"/>
+<!-- speaker -->
+<path d="M1280 635H1440M1280 695H1440" stroke="#9a17cf"/>
+<!-- capacitor -->
+<path d="M1150 890V924M1150 944V980" stroke="#111" stroke-width="4"/>
+<path d="M1118 924H1182" stroke="#111" stroke-width="6"/>
+<path d="M1118 951Q1150 934 1182 951" stroke="#111" stroke-width="6"/>
+</g>
+<text x="1100" y="920" font-size="28" font-weight="bold" text-anchor="middle">+</text>
+
+<!-- resistors -->
+<g fill="#fff" stroke="#111" stroke-width="2.5">
+<rect x="529" y="350" width="22" height="70"/>
+<rect x="799" y="350" width="22" height="70"/>
+<path d="M1440 635h24v60h-24zM1464 635l46-37v134l-46-37z" fill="#e9e9e9"/>
+</g>
+
+<!-- pins and junctions -->
+<g fill="#f58a07"><circle cx="540" cy="175" r="8"/><circle cx="650" cy="175" r="8"/><circle cx="610" cy="625" r="8"/><circle cx="810" cy="300" r="8"/><circle cx="810" cy="500" r="8"/></g>
+<g fill="#e00000"><circle cx="300" cy="217" r="8"/><circle cx="650" cy="217" r="8"/><circle cx="300" cy="580" r="8"/></g>
+<g fill="#0a930a"><circle cx="385" cy="695" r="8"/><circle cx="480" cy="695" r="8"/><circle cx="610" cy="695" r="8"/><circle cx="1090" cy="820" r="8"/><circle cx="1090" cy="890" r="8"/><circle cx="1150" cy="890" r="8"/></g>
+<g fill="#111"><circle cx="350" cy="259" r="8"/><circle cx="650" cy="259" r="8"/><circle cx="350" cy="580" r="8"/><circle cx="385" cy="765" r="8"/><circle cx="680" cy="820" r="8"/><circle cx="680" cy="980" r="8"/><circle cx="1150" cy="980" r="8"/><circle cx="1220" cy="820" r="8"/></g>
+<g fill="#0a5cff"><circle cx="875" cy="625" r="8"/><circle cx="875" cy="665" r="8"/><circle cx="875" cy="705" r="8"/><circle cx="1030" cy="625" r="8"/><circle cx="1030" cy="665" r="8"/><circle cx="1030" cy="705" r="8"/></g>
+<g fill="#9a17cf"><circle cx="1280" cy="635" r="8"/><circle cx="1280" cy="695" r="8"/></g>
+
+<!-- box titles -->
+<g font-weight="bold" font-size="26" text-anchor="middle">
+<text x="127" y="210">ESC</text><text x="830" y="150">Receiver</text>
+<text x="145" y="570">3.3 V</text><text x="145" y="600">converter</text>
+<text x="742" y="565">ESP32-C3</text><text x="742" y="595">Super Mini</text>
+<text x="1155" y="545">MAX98357A</text><text x="1155" y="575">I2S amplifier</text>
+</g>
+<g font-size="21" text-anchor="middle" fill="#333">
+<text x="127" y="240">(stock)</text>
+<text x="145" y="632">e.g. LMR51420</text>
+<text x="1475" y="770">Speaker</text><text x="1475" y="797">4 Ω, 2 - 5 W</text>
+</g>
+
+<!-- labels -->
+<g font-size="23">
+<text x="318" y="166">Throttle PWM, 3.3 V</text><text x="318" y="208">+6 V BEC</text><text x="368" y="250">GND</text>
+<text x="670" y="183">Throttle</text><text x="670" y="225">+6 V</text><text x="670" y="267">GND</text>
+<text x="810" y="286" text-anchor="middle">Button channel</text>
+<text x="562" y="393">1 kΩ</text><text x="832" y="393">1 kΩ</text>
+<text x="832" y="455" fill="#444">Horn button (optional)</text>
+<text x="300" y="612" text-anchor="end" transform="translate(12 0)">IN+</text><text x="334" y="612">IN−</text>
+<text x="370" y="703" text-anchor="end">OUT+ (3.3 V)</text><text x="370" y="773" text-anchor="end">OUT− (GND)</text>
+<text x="628" y="633">GPIO7</text><text x="628" y="703">3V3</text><text x="680" y="806" text-anchor="middle">GND</text>
+<text x="810" y="532" text-anchor="middle">GPIO8</text>
+<g text-anchor="end"><text x="858" y="633">GPIO4</text><text x="858" y="673">GPIO5</text><text x="858" y="713">GPIO6</text></g>
+<text x="1048" y="633">BCLK</text><text x="1048" y="673">LRC</text><text x="1048" y="713">DIN</text>
+<text x="1090" y="806" text-anchor="middle">VIN</text><text x="1220" y="806" text-anchor="middle">GND</text>
+<text x="1262" y="643" text-anchor="end">SPK+</text><text x="1262" y="703" text-anchor="end">SPK−</text>
+<text x="500" y="880" fill="#0a7a0a">3.3 V</text><text x="500" y="970">GND</text>
+</g>
+<text x="1245" y="915" font-size="25" font-weight="bold">100 µF / 25 V</text>
+<text x="1245" y="943" font-size="20" fill="#333">close to the amplifier,</text>
+<text x="1245" y="968" font-size="20" fill="#333">striped side (−) to GND</text>
+
+<text x="768" y="1034" font-size="23" font-weight="bold" text-anchor="middle">Set the converter to 3.3 V before connecting it. Never connect 6 V to 3V3 or VIN.</text>
+<text x="768" y="1068" font-size="23" text-anchor="middle">The receiver stays connected to the ESC. The ESP32 only listens to the throttle signal.</text>
+</svg>
