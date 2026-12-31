@@ -4,8 +4,6 @@
 
 ## What is special
 
-<img src="documentation/pictures/C3settingsPage.png" width="260" align="right" alt="Settings page on the phone: vehicle class, engine, horn, voice comments, song and extra sounds">
-
 - **The truck talks:** "Yeehaw!" at full throttle, "Whoa!" when braking hard, "Uh oh!" when it is stuck, "Are we there yet?" while waiting. 31 comments for 12 situations, or add your own voice
 - **Songs from your phone:** pick a file, the truck plays it over WiFi while the engine keeps running
 - **No app:** join the WiFi of the truck and the settings page pops up
@@ -17,8 +15,6 @@
 - **Failsafe:** the engine goes to idle and stops, if the throttle signal is lost
 - **Test it without a receiver:** serial menu with engine demo and test tone
 - **No libraries to install**
-
-<br clear="right">
 
 ## Wiring
 
@@ -45,6 +41,8 @@
 6. Choose vehicle class, engine and horn, then press "Save"
 
 No sound? Open the serial monitor (115200) and type `t` for a test tone.
+
+<p align="center"><img src="documentation/pictures/C3settingsPage.png" width="260" alt="Settings page on the phone: engine, horn, voice comments, song and extra sounds"></p>
 
 **[Complete guide: all settings, wiring notes, test menu and troubleshooting](documentation/ESP32-C3_sound_only.md)**
 
