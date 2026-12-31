@@ -62,7 +62,7 @@ Some vehicles are in more than one class. Horns: La Cucaracha, Dixie, train horn
 
 ## Status
 
-Engine sounds, horns, extra sounds and the settings page were tested on a real board. The newest functions (all vehicles in one upload, pop-up page, songs, voice comments, speaker filter) were only tested in a simulator so far. Please [report](https://github.com/ramasamyesvar/Rc_Engine_Sound_ESP32/issues) how they work on your truck.
+Tested on a real RC truck with an ESP32-C3 Super Mini, a MAX98357A and a 4 Ω 2 W speaker. Please [report](https://github.com/ramasamyesvar/Rc_Engine_Sound_ESP32/issues) how it works on yours.
 
 ## Credits
 
